@@ -1,0 +1,1580 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CivilVol Pro - Kalkulator Volume Konstruksi Sipil</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js for summary analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Font: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .tab-active {
+            border-color: #2563eb;
+            color: #2563eb;
+            background-color: #f0f6ff;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen text-slate-800">
+
+    <!-- HEADER -->
+    <header class="bg-slate-900 text-white shadow-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-blue-600 p-2 rounded-lg text-white">
+                        <i class="fa-solid fa-compass-drafting text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold tracking-tight">CivilVol <span class="text-blue-400">Pro</span></h1>
+                        <p class="text-xs text-slate-400">Kalkulator Volume & Material Sipil Presisi</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span class="text-xs bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-full text-slate-300 hidden md:inline-block">
+                        <i class="fa-solid fa-calculator mr-1.5 text-blue-400"></i> Standar SNI 2026
+                    </span>
+                    <button onclick="toggleInfoModal()" class="text-slate-300 hover:text-white transition p-2 rounded-lg hover:bg-slate-800">
+                        <i class="fa-solid fa-circle-info text-lg"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTAINER -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        
+        <!-- INTRO & CARD STATS -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center space-x-4">
+                <div class="p-3 bg-blue-100 text-blue-600 rounded-lg">
+                    <i class="fa-solid fa-cubes text-xl"></i>
+                </div>
+                <div>
+                    <p class="text-xs text-slate-500 font-medium uppercase">Total Vol. Beton</p>
+                    <h3 id="stat-total-beton" class="text-lg font-bold text-slate-900">0.00 m³</h3>
+                </div>
+            </div>
+            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center space-x-4">
+                <div class="p-3 bg-amber-100 text-amber-600 rounded-lg">
+                    <i class="fa-solid fa-person-digging text-xl"></i>
+                </div>
+                <div>
+                    <p class="text-xs text-slate-500 font-medium uppercase">Total Galian</p>
+                    <h3 id="stat-total-galian" class="text-lg font-bold text-slate-900">0.00 m³</h3>
+                </div>
+            </div>
+            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center space-x-4">
+                <div class="p-3 bg-emerald-100 text-emerald-600 rounded-lg">
+                    <i class="fa-solid fa-mound text-xl"></i>
+                </div>
+                <div>
+                    <p class="text-xs text-slate-500 font-medium uppercase">Total Timbunan</p>
+                    <h3 id="stat-total-timbunan" class="text-lg font-bold text-slate-900">0.00 m³</h3>
+                </div>
+            </div>
+            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center space-x-4">
+                <div class="p-3 bg-red-100 text-red-600 rounded-lg">
+                    <i class="fa-solid fa-weight-hanging text-xl"></i>
+                </div>
+                <div>
+                    <p class="text-xs text-slate-500 font-medium uppercase">Estimasi Baja</p>
+                    <h3 id="stat-total-baja" class="text-lg font-bold text-slate-900">0.00 kg</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- WORKSPACE GRID -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- LEFT COLUMN: INPUTS & SETTINGS (7/12) -->
+            <div class="lg:col-span-7 space-y-6">
+                <!-- TAB SELECTOR -->
+                <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="border-b border-slate-200 bg-slate-50/50 flex flex-wrap">
+                        <button onclick="switchTab('balok')" id="tab-btn-balok" class="flex-1 py-3 px-4 text-center font-semibold text-sm border-b-2 border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100/50 transition duration-150 flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-grip-lines"></i> Balok
+                        </button>
+                        <button onclick="switchTab('kolom')" id="tab-btn-kolom" class="flex-1 py-3 px-4 text-center font-semibold text-sm border-b-2 border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100/50 transition duration-150 flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-grip-vertical"></i> Kolom
+                        </button>
+                        <button onclick="switchTab('pelat')" id="tab-btn-pelat" class="flex-1 py-3 px-4 text-center font-semibold text-sm border-b-2 border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100/50 transition duration-150 flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-layer-group"></i> Pelat Lantai
+                        </button>
+                        <button onclick="switchTab('tanah')" id="tab-btn-tanah" class="flex-1 py-3 px-4 text-center font-semibold text-sm border-b-2 border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100/50 transition duration-150 flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-mountain"></i> Galian & Tanah
+                        </button>
+                    </div>
+
+                    <div class="p-6">
+                        <!-- ================= TAB: BALOK ================= -->
+                        <div id="tab-content-balok" class="tab-pane space-y-5">
+                            <div class="flex justify-between items-center pb-2 border-b border-slate-100">
+                                <h3 class="text-base font-bold text-slate-900">Kalkulator Volume Beton Balok</h3>
+                                <span class="text-xs font-semibold px-2.5 py-1 rounded bg-blue-50 text-blue-700">Beton Bertulang</span>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Jumlah Balok (Unit)</label>
+                                    <div class="relative">
+                                        <input type="number" id="balok-qty" value="5" min="1" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500" oninput="calculateAll()">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Panjang Bentang L (m)</label>
+                                    <input type="number" id="balok-L" value="6.00" step="0.1" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500" oninput="calculateAll()">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Lebar Penampang B (m)</label>
+                                    <input type="number" id="balok-B" value="0.30" step="0.05" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500" oninput="calculateAll()">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Tinggi Penampang H (m)</label>
+                                    <input type="number" id="balok-H" value="0.50" step="0.05" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500" oninput="calculateAll()">
+                                </div>
+                            </div>
+
+                            <div class="bg-slate-50 p-4 rounded-xl space-y-3 border border-slate-150">
+                                <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider">Mutu Beton & Pembesian</h4>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs text-slate-500 mb-1">Mutu Beton (K) - SNI</label>
+                                        <select id="balok-mutu" class="w-full rounded-md border-slate-300 bg-white text-xs py-1.5 px-2 border" onchange="calculateAll()">
+                                            <option value="K175">K-175 (fc' 14.5 MPa)</option>
+                                            <option value="K225" selected>K-225 (fc' 18.7 MPa)</option>
+                                            <option value="K250">K-250 (fc' 20.8 MPa)</option>
+                                            <option value="K300">K-300 (fc' 24.9 MPa)</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs text-slate-500 mb-1">Rasio Pembesian Est. (%)</label>
+                                        <input type="number" id="balok-besi-ratio" value="1.5" step="0.1" class="w-full rounded-md border-slate-300 text-xs py-1.5 px-2 border" oninput="calculateAll()">
+                                        <p class="text-[10px] text-slate-400 mt-1">Rasio besi standar balok (1% - 2%)</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ================= TAB: KOLOM ================= -->
+                        <div id="tab-content-kolom" class="tab-pane hidden space-y-5">
+                            <div class="flex justify-between items-center pb-2 border-b border-slate-100">
+                                <h3 class="text-base font-bold text-slate-900">Kalkulator Volume Beton Kolom</h3>
+                                <span class="text-xs font-semibold px-2.5 py-1 rounded bg-indigo-50 text-indigo-700">Beton Bertulang</span>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Jumlah Kolom (Unit)</label>
+                                    <input type="number" id="kolom-qty" value="8" min="1" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500" oninput="calculateAll()">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Tinggi Kolom H (m)</label>
+                                    <input type="number" id="kolom-H" value="4.00" step="0.1" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500" oninput="calculateAll()">
+                                </div>
+                                <div class="col-span-2">
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Bentuk Penampang</label>
+                                    <div class="flex gap-4 mt-1">
+                                        <label class="inline-flex items-center text-xs text-slate-700">
+                                            <input type="radio" name="kolom-bentuk" value="persegi" checked class="text-indigo-600" onchange="toggleKolomShape(); calculateAll()">
+                                            <span class="ml-1.5">Persegi (Box)</span>
+                                        </label>
+                                        <label class="inline-flex items-center text-xs text-slate-700">
+                                            <input type="radio" name="kolom-bentuk" value="lingkaran" class="text-indigo-600" onchange="toggleKolomShape(); calculateAll()">
+                                            <span class="ml-1.5">Lingkaran (Circular)</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div id="kolom-dim-persegi" class="grid grid-cols-2 gap-4 col-span-2">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-600 mb-1">Lebar Penampang B1 (m)</label>
+                                        <input type="number" id="kolom-B1" value="0.40" step="0.05" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500" oninput="calculateAll()">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-600 mb-1">Lebar Penampang B2 (m)</label>
+                                        <input type="number" id="kolom-B2" value="0.40" step="0.05" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500" oninput="calculateAll()">
+                                    </div>
+                                </div>
+                                <div id="kolom-dim-lingkaran" class="col-span-2 hidden">
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Diameter D (m)</label>
+                                    <input type="number" id="kolom-D" value="0.40" step="0.05" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500" oninput="calculateAll()">
+                                </div>
+                            </div>
+
+                            <div class="bg-slate-50 p-4 rounded-xl space-y-3 border border-slate-150">
+                                <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider">Mutu Beton & Pembesian</h4>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs text-slate-500 mb-1">Mutu Beton (K) - SNI</label>
+                                        <select id="kolom-mutu" class="w-full rounded-md border-slate-300 bg-white text-xs py-1.5 px-2 border" onchange="calculateAll()">
+                                            <option value="K175">K-175</option>
+                                            <option value="K225">K-225</option>
+                                            <option value="K250" selected>K-250 (fc' 20.8 MPa)</option>
+                                            <option value="K300">K-300 (fc' 24.9 MPa)</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs text-slate-500 mb-1">Rasio Pembesian Est. (%)</label>
+                                        <input type="number" id="kolom-besi-ratio" value="2.0" step="0.1" class="w-full rounded-md border-slate-300 text-xs py-1.5 px-2 border" oninput="calculateAll()">
+                                        <p class="text-[10px] text-slate-400 mt-1">Kolom struktur umum menggunakan 1.5% - 3%</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ================= TAB: PELAT LANTAI ================= -->
+                        <div id="tab-content-pelat" class="tab-pane hidden space-y-5">
+                            <div class="flex justify-between items-center pb-2 border-b border-slate-100">
+                                <h3 class="text-base font-bold text-slate-900">Kalkulator Volume Pelat Lantai (Slab)</h3>
+                                <span class="text-xs font-semibold px-2.5 py-1 rounded bg-teal-50 text-teal-700">Pelat Dak / Lantai</span>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Panjang Area P (m)</label>
+                                    <input type="number" id="pelat-P" value="12.00" step="0.5" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-teal-500" oninput="calculateAll()">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Lebar Area L (m)</label>
+                                    <input type="number" id="pelat-L" value="8.00" step="0.5" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-teal-500" oninput="calculateAll()">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Tebal Pelat T (m)</label>
+                                    <input type="number" id="pelat-T" value="0.12" step="0.01" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-teal-500" oninput="calculateAll()">
+                                    <p class="text-[10px] text-slate-400 mt-1">Slab standar: 12 cm (dak rumah), 15-20 cm (gudang)</p>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Jumlah Area Identik</label>
+                                    <input type="number" id="pelat-qty" value="1" min="1" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-teal-500" oninput="calculateAll()">
+                                </div>
+                            </div>
+
+                            <div class="bg-slate-50 p-4 rounded-xl space-y-3 border border-slate-150">
+                                <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider">Mutu Beton & Pembesian (Wiremesh)</h4>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs text-slate-500 mb-1">Mutu Beton (K) - SNI</label>
+                                        <select id="pelat-mutu" class="w-full rounded-md border-slate-300 bg-white text-xs py-1.5 px-2 border" onchange="calculateAll()">
+                                            <option value="K175">K-175</option>
+                                            <option value="K225">K-225</option>
+                                            <option value="K250" selected>K-250 (fc' 20.8 MPa)</option>
+                                            <option value="K300">K-300 (fc' 24.9 MPa)</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs text-slate-500 mb-1">Metode Penulangan</label>
+                                        <select id="pelat-rebar-method" class="w-full rounded-md border-slate-300 bg-white text-xs py-1.5 px-2 border" onchange="calculateAll()">
+                                            <option value="wiremesh-m8-1">Single Wiremesh M8</option>
+                                            <option value="wiremesh-m8-2" selected>Double Wiremesh M8 (Atas & Bawah)</option>
+                                            <option value="konvensional-10">Konvensional Besi D10 - 150 (2 Lapis)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ================= TAB: GALIAN/TIMBUNAN ================= -->
+                        <div id="tab-content-tanah" class="tab-pane hidden space-y-5">
+                            <div class="flex justify-between items-center pb-2 border-b border-slate-100">
+                                <h3 class="text-base font-bold text-slate-900">Kalkulator Pekerjaan Tanah (Galian & Timbunan)</h3>
+                                <span class="text-xs font-semibold px-2.5 py-1 rounded bg-amber-50 text-amber-700">Earthwork</span>
+                            </div>
+                            
+                            <div class="bg-blue-50/50 border border-blue-100 p-3 rounded-lg text-xs text-blue-800 flex items-start gap-2.5">
+                                <i class="fa-solid fa-circle-exclamation mt-0.5 text-blue-600"></i>
+                                <span>Menghitung galian saluran/parit trapesium atau timbunan tanah linear berdasarkan penampang profil rata-rata.</span>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Panjang Pekerjaan L (m)</label>
+                                    <input type="number" id="tanah-L" value="50.00" step="5.0" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-amber-500" oninput="calculateAll()">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Kedalaman / Tinggi H (m)</label>
+                                    <input type="number" id="tanah-H" value="1.50" step="0.1" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-amber-500" oninput="calculateAll()">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Lebar Atas Penampang W1 (m)</label>
+                                    <input type="number" id="tanah-W1" value="2.50" step="0.2" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-amber-500" oninput="calculateAll()">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Lebar Bawah Penampang W2 (m)</label>
+                                    <input type="number" id="tanah-W2" value="1.50" step="0.2" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-amber-500" oninput="calculateAll()">
+                                </div>
+                                <div class="col-span-2">
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Jenis Pekerjaan</label>
+                                    <div class="flex gap-6 mt-1">
+                                        <label class="inline-flex items-center text-xs text-slate-700">
+                                            <input type="radio" name="tanah-tipe" value="galian" checked class="text-amber-600" onchange="calculateAll()">
+                                            <span class="ml-1.5 font-medium">Galian (Excavation)</span>
+                                        </label>
+                                        <label class="inline-flex items-center text-xs text-slate-700">
+                                            <input type="radio" name="tanah-tipe" value="timbunan" class="text-amber-600" onchange="calculateAll()">
+                                            <span class="ml-1.5 font-medium">Timbunan (Embankment/Fill)</span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-slate-50 p-4 rounded-xl space-y-3 border border-slate-150">
+                                <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider">Faktor Kembang Susut Tanah</h4>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs text-slate-500 mb-1">Jenis Tanah</label>
+                                        <select id="tanah-factor-select" class="w-full rounded-md border-slate-300 bg-white text-xs py-1.5 px-2 border" onchange="updateTanahFactor(); calculateAll()">
+                                            <option value="1.2">Tanah Biasa (Faktor Kembang 1.20)</option>
+                                            <option value="1.3">Tanah Liat (Faktor Kembang 1.30)</option>
+                                            <option value="1.15">Pasir/Kerikil (Faktor Kembang 1.15)</option>
+                                            <option value="custom">Kustomisasi Manual</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs text-slate-500 mb-1">Koefisien Swell / Faktor Gembur</label>
+                                        <input type="number" id="tanah-factor-val" value="1.20" step="0.05" min="1.0" class="w-full rounded-md border-slate-300 text-xs py-1.5 px-2 border" oninput="calculateAll()">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ACTION BUTTONS -->
+                        <div class="mt-6 pt-5 border-t border-slate-100 flex gap-3">
+                            <button onclick="addToHistory()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold py-3 px-4 rounded-xl transition duration-150 flex items-center justify-center gap-2 shadow-sm shadow-blue-200">
+                                <i class="fa-solid fa-plus-circle"></i> Tambahkan ke Daftar Volume (BoQ)
+                            </button>
+                            <button onclick="resetInputs()" class="bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-800 text-sm font-semibold py-3 px-4 rounded-xl transition duration-150 flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-rotate"></i> Reset
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ESTIMATION DETAILED BREAKDOWN -->
+                <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <div class="flex items-center space-x-2">
+                            <i class="fa-solid fa-boxes-stacked text-blue-600"></i>
+                            <h3 class="font-bold text-slate-900 text-base">Rincian Hasil & Material (Aktif)</h3>
+                        </div>
+                        <span class="text-xs bg-slate-100 px-2 py-1 rounded text-slate-500 font-medium" id="material-calc-for">Pekerjaan: Balok</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-slate-50 p-4 rounded-xl flex flex-col justify-center border border-slate-150">
+                            <span class="text-xs text-slate-500 font-semibold uppercase tracking-wide">Volume Bersih (Net)</span>
+                            <span id="res-net-volume" class="text-3xl font-extrabold text-blue-600 mt-1">0.00 m³</span>
+                            <span id="res-calc-desc" class="text-[11px] text-slate-400 mt-1">Formula: Qty x P x L x T</span>
+                        </div>
+                        <div class="bg-slate-50 p-4 rounded-xl flex flex-col justify-center border border-slate-150">
+                            <span class="text-xs text-slate-500 font-semibold uppercase tracking-wide">Estimasi Besi Tulangan</span>
+                            <span id="res-steel-weight" class="text-3xl font-extrabold text-slate-700 mt-1">0.00 kg</span>
+                            <span id="res-steel-desc" class="text-[11px] text-slate-400 mt-1">Menggunakan metode rasio besi</span>
+                        </div>
+                    </div>
+
+                    <!-- Material Composition Accordion -->
+                    <div class="border border-slate-200 rounded-lg overflow-hidden">
+                        <div class="bg-slate-50/70 p-3 flex justify-between items-center border-b border-slate-200">
+                            <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                                <i class="fa-solid fa-mortar-pestle text-blue-500"></i> Kebutuhan Material SNI (Tanpa Waste)
+                            </span>
+                            <span id="res-mutu-label" class="text-[10px] font-semibold bg-blue-100 text-blue-800 px-2 py-0.5 rounded">Mutu K-225</span>
+                        </div>
+                        <div class="p-3 bg-white space-y-2.5 text-xs text-slate-600" id="concrete-materials-container">
+                            <!-- Dynamic Content -->
+                            <div class="flex justify-between border-b border-slate-100 pb-1.5">
+                                <span class="flex items-center gap-2"><i class="fa-solid fa-circle text-[6px] text-slate-400"></i> Semen Porland (Semen Padang/Gresik dll)</span>
+                                <span id="mat-cement" class="font-bold text-slate-800">0 kg <span class="text-slate-400 text-[10px] font-normal">(0 Sak @50kg)</span></span>
+                            </div>
+                            <div class="flex justify-between border-b border-slate-100 pb-1.5">
+                                <span class="flex items-center gap-2"><i class="fa-solid fa-circle text-[6px] text-slate-400"></i> Pasir Beton</span>
+                                <span id="mat-sand" class="font-bold text-slate-800">0 m³ <span class="text-slate-400 text-[10px] font-normal">(0 kg)</span></span>
+                            </div>
+                            <div class="flex justify-between border-b border-slate-100 pb-1.5">
+                                <span class="flex items-center gap-2"><i class="fa-solid fa-circle text-[6px] text-slate-400"></i> Kerikil / Split (2/3)</span>
+                                <span id="mat-gravel" class="font-bold text-slate-800">0 m³ <span class="text-slate-400 text-[10px] font-normal">(0 kg)</span></span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="flex items-center gap-2"><i class="fa-solid fa-circle text-[6px] text-slate-400"></i> Air Kerja</span>
+                                <span id="mat-water" class="font-bold text-slate-800">0 Liter</span>
+                            </div>
+                        </div>
+
+                        <!-- Special container for Earthwork materials (Trucks/Haulage) -->
+                        <div class="p-3 bg-white space-y-2.5 text-xs text-slate-600 hidden" id="earth-materials-container">
+                            <div class="flex justify-between border-b border-slate-100 pb-1.5">
+                                <span class="flex items-center gap-2"><i class="fa-solid fa-circle text-[6px] text-amber-500"></i> Volume Gembur (Swell Vol)</span>
+                                <span id="mat-earth-swell" class="font-bold text-slate-800">0.00 m³</span>
+                            </div>
+                            <div class="flex justify-between border-b border-slate-100 pb-1.5">
+                                <span class="flex items-center gap-2"><i class="fa-solid fa-truck-pickup"></i> Ritase Dump Truck (Kapasitas 6 m³)</span>
+                                <span id="mat-earth-truck-small" class="font-bold text-slate-800">0 Rit</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="flex items-center gap-2"><i class="fa-solid fa-truck"></i> Ritase Dump Truck Besar (Kapasitas 12 m³)</span>
+                                <span id="mat-earth-truck-big" class="font-bold text-slate-800">0 Rit</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN: VISUALIZER & SUMMARY (5/12) -->
+            <div class="lg:col-span-5 space-y-6">
+                <!-- SCHEMATIC VISUALIZER -->
+                <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                    <div class="bg-slate-900 px-4 py-3 text-white flex justify-between items-center">
+                        <div class="flex items-center space-x-2 text-sm font-semibold">
+                            <i class="fa-solid fa-eye text-blue-400"></i>
+                            <span>Visualizer Skematis 3D/Isometric</span>
+                        </div>
+                        <span class="text-[10px] bg-slate-800 border border-slate-700 rounded px-2 py-0.5 text-slate-400">Interaktif / Skala Realtime</span>
+                    </div>
+                    
+                    <!-- Dynamic Canvas Area -->
+                    <div class="bg-slate-950 p-4 flex items-center justify-center relative min-h-[300px]">
+                        <canvas id="visualizer-canvas" class="w-full h-full block max-w-full" style="height: 300px;"></canvas>
+                        <div class="absolute bottom-3 right-3 bg-slate-900/80 backdrop-blur text-[10px] text-slate-300 px-2 py-1 rounded border border-slate-800 flex flex-col">
+                            <span>Sumbu Z: Tinggi/Tebal</span>
+                            <span>Sumbu X: Panjang</span>
+                            <span>Sumbu Y: Lebar</span>
+                        </div>
+                    </div>
+
+                    <div class="p-3 bg-slate-50 border-t border-slate-200 text-center text-xs text-slate-500">
+                        <i class="fa-solid fa-info-circle mr-1 text-blue-500"></i> Gunakan diagram di atas untuk memeriksa proporsi geometri input Anda.
+                    </div>
+                </div>
+
+                <!-- PROJECT BILL OF QUANTITIES / SUMMARY LIST -->
+                <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 space-y-4">
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center space-x-2">
+                            <i class="fa-solid fa-list-check text-slate-700"></i>
+                            <h3 class="font-bold text-slate-900 text-base">Rekapitulasi Pekerjaan (BoQ)</h3>
+                        </div>
+                        <span id="history-count" class="text-xs bg-slate-100 px-2 py-0.5 text-slate-600 font-semibold rounded-full">0 Item</span>
+                    </div>
+
+                    <!-- Scrollable History List -->
+                    <div id="history-container" class="space-y-2 max-h-[320px] overflow-y-auto pr-1">
+                        <!-- Empty State -->
+                        <div id="history-empty-state" class="text-center py-12 px-4 border-2 border-dashed border-slate-200 rounded-xl">
+                            <div class="text-slate-400 mb-2">
+                                <i class="fa-solid fa-folder-open text-3xl"></i>
+                            </div>
+                            <p class="text-xs text-slate-500 font-medium">Belum ada item pekerjaan tersimpan.</p>
+                            <p class="text-[10px] text-slate-400 mt-1">Atur dimensi, lalu tekan tombol "Tambahkan ke Daftar Volume".</p>
+                        </div>
+
+                        <!-- Dynamic Items will render here -->
+                    </div>
+
+                    <!-- TOTALS & EXPORTS -->
+                    <div id="history-actions-area" class="border-t border-slate-100 pt-4 space-y-3 hidden">
+                        <div class="flex justify-between items-center text-sm font-bold text-slate-900 px-1">
+                            <span>Total Volume Pekerjaan:</span>
+                            <span id="recap-total-vol" class="text-blue-600">0.00 m³</span>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2 pt-1">
+                            <button onclick="exportToCSV()" class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-semibold py-2 px-3 rounded-lg transition flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-file-csv text-emerald-600"></i> Ekspor CSV
+                            </button>
+                            <button onclick="printReport()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold py-2 px-3 rounded-lg transition flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-print"></i> Cetak Laporan
+                            </button>
+                        </div>
+                        <button onclick="clearHistory()" class="w-full bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs font-semibold py-2 rounded-lg transition flex items-center justify-center gap-1">
+                            <i class="fa-solid fa-trash-can"></i> Bersihkan Semua Data
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-200 py-6 mt-12">
+        <div class="max-w-7xl mx-auto px-4 text-center space-y-2 text-xs text-slate-500">
+            <p class="font-medium text-slate-700">CivilVol Pro - Sistem Kalkulator Teknik Sipil Terintegrasi</p>
+            <p>Mematuhi rujukan koefisien SNI (Standar Nasional Indonesia) untuk perhitungan rasio material konstruksi.</p>
+            <p class="text-[11px]">&copy; 2026 CivilVol Pro. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- MODAL: INFO & PANDUAN -->
+    <div id="info-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200 relative flex flex-col max-h-[90vh]">
+            <button onclick="toggleInfoModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+            <div class="flex items-center gap-3 border-b border-slate-100 pb-3 mb-4">
+                <div class="bg-blue-100 p-2 text-blue-600 rounded-lg">
+                    <i class="fa-solid fa-circle-question text-xl"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-slate-900 text-base">Panduan & Parameter Perhitungan</h3>
+                    <p class="text-xs text-slate-500">Konsep, Standardisasi & Persamaan Matematika</p>
+                </div>
+            </div>
+
+            <div class="space-y-4 overflow-y-auto pr-1 text-xs text-slate-600 leading-relaxed">
+                <div>
+                    <h4 class="font-bold text-slate-800 text-xs mb-1">1. Beton Balok, Kolom, & Pelat Lantai</h4>
+                    <p class="mb-1.5">Persamaan volume bersih menggunakan rumus dimensi bangun ruang standar geometrik:</p>
+                    <ul class="list-disc pl-5 space-y-0.5 text-slate-500">
+                        <li><strong>Balok:</strong> <code class="bg-slate-100 px-1 py-0.5 rounded text-blue-600">V = Qty × P × L × T</code></li>
+                        <li><strong>Kolom Persegi:</strong> <code class="bg-slate-100 px-1 py-0.5 rounded text-blue-600">V = Qty × B1 × B2 × H</code></li>
+                        <li><strong>Kolom Lingkaran:</strong> <code class="bg-slate-100 px-1 py-0.5 rounded text-blue-600">V = Qty × ¼ × π × D² × H</code></li>
+                        <li><strong>Pelat Lantai:</strong> <code class="bg-slate-100 px-1 py-0.5 rounded text-blue-600">V = Qty × P × L × T</code></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-slate-800 text-xs mb-1">2. Koefisien Mutu Beton (SNI 7394:2008)</h4>
+                    <p class="mb-1.5">Aplikasi ini memuat porsi campuran material beton secara tepat per 1 m³ beton basah:</p>
+                    <div class="grid grid-cols-2 gap-2 bg-slate-50 p-2.5 rounded-lg border border-slate-150">
+                        <div>
+                            <p class="font-semibold text-slate-700">K-175 (K-75 / K-125)</p>
+                            <p class="text-slate-500">Semen: 326 kg | Pasir: 0.54 m³ | Kerikil: 0.76 m³</p>
+                        </div>
+                        <div>
+                            <p class="font-semibold text-slate-700">K-225 (K-150 / K-175)</p>
+                            <p class="text-slate-500">Semen: 371 kg | Pasir: 0.49 m³ | Kerikil: 0.77 m³</p>
+                        </div>
+                        <div>
+                            <p class="font-semibold text-slate-700">K-250 (fc' 21 MPa)</p>
+                            <p class="text-slate-500">Semen: 384 kg | Pasir: 0.49 m³ | Kerikil: 0.76 m³</p>
+                        </div>
+                        <div>
+                            <p class="font-semibold text-slate-700">K-300 (fc' 25 MPa)</p>
+                            <p class="text-slate-500">Semen: 413 kg | Pasir: 0.48 m³ | Kerikil: 0.75 m³</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-slate-800 text-xs mb-1">3. Pekerjaan Galian & Timbunan</h4>
+                    <p class="mb-1">Perhitungan ini menggunakan persamaan penampang trapesium linear:</p>
+                    <code class="block bg-slate-100 p-2 rounded text-center text-blue-600 mb-1.5 font-mono">Volume = L × [ (W1 + W2) / 2 ] × H</code>
+                    <p><strong>Faktor Swell (Kembang Susut):</strong> Tanah di alam padat akan mengembang volumenya saat digali. Koefisien gembur digunakan untuk mengestimasi kapasitas tampung dump truck.</p>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-slate-800 text-xs mb-1">4. Estimasi Pembesian (Baja Tulangan)</h4>
+                    <p class="text-slate-500">Berat besi dihitung berdasarkan rasio volume besi per m³ beton (misal: 100 s.d 150 kg/m³ atau menggunakan metode wiremesh standar pada pelat lantai).</p>
+                </div>
+            </div>
+
+            <div class="mt-5 pt-3 border-t border-slate-100">
+                <button onclick="toggleInfoModal()" class="w-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold py-2.5 rounded-xl transition">
+                    Mengerti, Tutup Panduan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CUSTOM TOAST NOTIFICATION -->
+    <div id="toast" class="fixed bottom-5 left-5 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-800 text-xs font-semibold flex items-center gap-2 transform translate-y-20 opacity-0 transition-all duration-300 z-50">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span id="toast-message">Data berhasil diproses!</span>
+    </div>
+
+    <!-- JAVASCRIPT & CALCULATION LOGIC -->
+    <script>
+        // Core State
+        let activeTab = 'balok';
+        let history = [];
+        
+        // Concrete Material Coefficients (SNI 7394:2008 per 1 m3 concrete)
+        const SNI_COEFFICIENTS = {
+            K175: { cement: 326, sand: 0.54, gravel: 0.76, water: 215, sandKg: 760, gravelKg: 1029 },
+            K225: { cement: 371, sand: 0.49, gravel: 0.77, water: 215, sandKg: 698, gravelKg: 1047 },
+            K250: { cement: 384, sand: 0.49, gravel: 0.76, water: 215, sandKg: 692, gravelKg: 1039 },
+            K300: { cement: 413, sand: 0.48, gravel: 0.75, water: 215, sandKg: 681, gravelKg: 1021 }
+        };
+
+        // UI Initialization
+        window.onload = function() {
+            switchTab('balok');
+            calculateAll();
+            window.addEventListener('resize', () => {
+                drawVisualization();
+            });
+        };
+
+        // Navigation Switcher
+        function switchTab(tabId) {
+            activeTab = tabId;
+            
+            // Toggle active styles of buttons
+            document.querySelectorAll('[id^="tab-btn-"]').forEach(btn => {
+                btn.classList.remove('tab-active', 'border-blue-600', 'text-blue-600');
+                btn.classList.add('border-transparent', 'text-slate-600');
+            });
+            
+            const activeBtn = document.getElementById(`tab-btn-${tabId}`);
+            if (activeBtn) {
+                activeBtn.classList.add('tab-active');
+            }
+
+            // Show proper container
+            document.querySelectorAll('.tab-pane').forEach(pane => {
+                pane.classList.add('hidden');
+            });
+            document.getElementById(`tab-content-${tabId}`).classList.remove('hidden');
+
+            // Render label material
+            const matCalcLabel = document.getElementById('material-calc-for');
+            if (matCalcLabel) {
+                const names = {
+                    balok: 'Pekerjaan: Balok',
+                    kolom: 'Pekerjaan: Kolom',
+                    pelat: 'Pekerjaan: Pelat Lantai',
+                    tanah: 'Pekerjaan: Tanah'
+                };
+                matCalcLabel.textContent = names[tabId];
+            }
+
+            // Adjust concrete vs earthwork material containers
+            const concreteContainer = document.getElementById('concrete-materials-container');
+            const earthContainer = document.getElementById('earth-materials-container');
+            if (tabId === 'tanah') {
+                concreteContainer.classList.add('hidden');
+                earthContainer.classList.remove('hidden');
+            } else {
+                concreteContainer.classList.remove('hidden');
+                earthContainer.classList.add('hidden');
+            }
+
+            calculateAll();
+        }
+
+        function toggleKolomShape() {
+            const bentuk = document.querySelector('input[name="kolom-bentuk"]:checked').value;
+            const persegiDiv = document.getElementById('kolom-dim-persegi');
+            const lingkaranDiv = document.getElementById('kolom-dim-lingkaran');
+
+            if (bentuk === 'persegi') {
+                persegiDiv.classList.remove('hidden');
+                lingkaranDiv.classList.add('hidden');
+            } else {
+                persegiDiv.classList.add('hidden');
+                lingkaranDiv.classList.remove('hidden');
+            }
+        }
+
+        function updateTanahFactor() {
+            const selectVal = document.getElementById('tanah-factor-select').value;
+            if (selectVal !== 'custom') {
+                document.getElementById('tanah-factor-val').value = selectVal;
+            }
+        }
+
+        // core calculator function
+        function calculateAll() {
+            let volume = 0;
+            let steelWeight = 0;
+            let qty = 1;
+            let descStr = '';
+            
+            // Reset results display variables
+            let cement = 0, sand = 0, gravel = 0, water = 0, cementSacks = 0;
+            let isConcrete = true;
+
+            if (activeTab === 'balok') {
+                qty = parseInt(document.getElementById('balok-qty').value) || 1;
+                const L = parseFloat(document.getElementById('balok-L').value) || 0;
+                const B = parseFloat(document.getElementById('balok-B').value) || 0;
+                const H = parseFloat(document.getElementById('balok-H').value) || 0;
+                const ratio = parseFloat(document.getElementById('balok-besi-ratio').value) || 0;
+                const mutu = document.getElementById('balok-mutu').value;
+
+                volume = qty * L * B * H;
+                
+                // Est weight: volume * ratio% * steel density (7850 kg/m3)
+                steelWeight = volume * (ratio / 100) * 7850;
+                
+                descStr = `Formula: ${qty} Unit × ${L}m × ${B}m × ${H}m`;
+
+                // Materials calculation using coefficients
+                const coef = SNI_COEFFICIENTS[mutu];
+                cement = coef.cement * volume;
+                sand = coef.sand * volume;
+                gravel = coef.gravel * volume;
+                water = coef.water * volume;
+                cementSacks = cement / 50; // standard 50kg bag
+                
+                document.getElementById('res-mutu-label').textContent = `Mutu K-${mutu.substring(1)} (SNI)`;
+
+            } else if (activeTab === 'kolom') {
+                qty = parseInt(document.getElementById('kolom-qty').value) || 1;
+                const H = parseFloat(document.getElementById('kolom-H').value) || 0;
+                const bentuk = document.querySelector('input[name="kolom-bentuk"]:checked').value;
+                const ratio = parseFloat(document.getElementById('kolom-besi-ratio').value) || 0;
+                const mutu = document.getElementById('kolom-mutu').value;
+
+                if (bentuk === 'persegi') {
+                    const B1 = parseFloat(document.getElementById('kolom-B1').value) || 0;
+                    const B2 = parseFloat(document.getElementById('kolom-B2').value) || 0;
+                    volume = qty * B1 * B2 * H;
+                    descStr = `Formula: ${qty} Unit × ${B1}m × ${B2}m × ${H}m`;
+                } else {
+                    const D = parseFloat(document.getElementById('kolom-D').value) || 0;
+                    volume = qty * 0.25 * Math.PI * Math.pow(D, 2) * H;
+                    descStr = `Formula: ${qty} Unit × ¼ × π × (${D}m)² × ${H}m`;
+                }
+
+                steelWeight = volume * (ratio / 100) * 7850;
+
+                const coef = SNI_COEFFICIENTS[mutu];
+                cement = coef.cement * volume;
+                sand = coef.sand * volume;
+                gravel = coef.gravel * volume;
+                water = coef.water * volume;
+                cementSacks = cement / 50;
+                
+                document.getElementById('res-mutu-label').textContent = `Mutu K-${mutu.substring(1)} (SNI)`;
+
+            } else if (activeTab === 'pelat') {
+                qty = parseInt(document.getElementById('pelat-qty').value) || 1;
+                const P = parseFloat(document.getElementById('pelat-P').value) || 0;
+                const L = parseFloat(document.getElementById('pelat-L').value) || 0;
+                const T = parseFloat(document.getElementById('pelat-T').value) || 0;
+                const mutu = document.getElementById('pelat-mutu').value;
+                const rebarMethod = document.getElementById('pelat-rebar-method').value;
+
+                volume = qty * P * L * T;
+                descStr = `Formula: ${qty} Area × ${P}m × ${L}m × ${T}m`;
+
+                // Steel weight estimation based on rebar selection
+                const totalArea = P * L * qty;
+                if (rebarMethod === 'wiremesh-m8-1') {
+                    // Single M8 (weight ~ 4.45 kg/m2)
+                    steelWeight = totalArea * 4.45;
+                } else if (rebarMethod === 'wiremesh-m8-2') {
+                    // Double M8 (weight ~ 8.90 kg/m2)
+                    steelWeight = totalArea * 8.90;
+                } else {
+                    // Conventional D10 double layer (weight estim ~ 15.4 kg/m2)
+                    steelWeight = totalArea * 15.4;
+                }
+
+                const coef = SNI_COEFFICIENTS[mutu];
+                cement = coef.cement * volume;
+                sand = coef.sand * volume;
+                gravel = coef.gravel * volume;
+                water = coef.water * volume;
+                cementSacks = cement / 50;
+
+                document.getElementById('res-mutu-label').textContent = `Mutu K-${mutu.substring(1)} (SNI)`;
+
+            } else if (activeTab === 'tanah') {
+                isConcrete = false;
+                const L = parseFloat(document.getElementById('tanah-L').value) || 0;
+                const H = parseFloat(document.getElementById('tanah-H').value) || 0;
+                const W1 = parseFloat(document.getElementById('tanah-W1').value) || 0;
+                const W2 = parseFloat(document.getElementById('tanah-W2').value) || 0;
+                const factor = parseFloat(document.getElementById('tanah-factor-val').value) || 1.20;
+                const tipe = document.querySelector('input[name="tanah-tipe"]:checked').value;
+
+                // Trapezoidal volume
+                volume = L * ((W1 + W2) / 2) * H;
+                descStr = `Formula: ${L}m × [(${W1}m + ${W2}m) / 2] × ${H}m`;
+
+                // Swell volume estimation
+                const swellVol = volume * factor;
+
+                // Update Earthwork panel displays
+                document.getElementById('mat-earth-swell').textContent = `${swellVol.toFixed(2)} m³`;
+                document.getElementById('mat-earth-truck-small').textContent = `${Math.ceil(swellVol / 6)} Rit (Kapasitas 6 m³)`;
+                document.getElementById('mat-earth-truck-big').textContent = `${Math.ceil(swellVol / 12)} Rit (Kapasitas 12 m³)`;
+            }
+
+            // Update numeric outputs in UI
+            document.getElementById('res-net-volume').textContent = `${volume.toFixed(3)} m³`;
+            document.getElementById('res-calc-desc').textContent = descStr;
+
+            if (isConcrete) {
+                document.getElementById('res-steel-weight').textContent = `${steelWeight.toFixed(1)} kg`;
+                document.getElementById('res-steel-desc').textContent = activeTab === 'pelat' ? 'Estimasi berdasarkan grid mesh' : 'Estimasi rasio berat per m³';
+                
+                // Populate dynamic material list for concrete
+                document.getElementById('mat-cement').innerHTML = `${Math.ceil(cement).toLocaleString('id-ID')} kg <span class="text-slate-400 text-[10px] font-normal">(${Math.ceil(cementSacks)} Sak @50kg)</span>`;
+                document.getElementById('mat-sand').innerHTML = `${sand.toFixed(2)} m³ <span class="text-slate-400 text-[10px] font-normal">(${(sand * 1400).toFixed(0)} kg)</span>`;
+                document.getElementById('mat-gravel').innerHTML = `${gravel.toFixed(2)} m³ <span class="text-slate-400 text-[10px] font-normal">(${(gravel * 1350).toFixed(0)} kg)</span>`;
+                document.getElementById('mat-water').textContent = `${Math.ceil(water).toLocaleString('id-ID')} Liter`;
+            } else {
+                // Earthwork has no steel weight
+                document.getElementById('res-steel-weight').textContent = 'N/A';
+                document.getElementById('res-steel-desc').textContent = 'Pekerjaan tanah tanpa tulangan';
+            }
+
+            // Render interactive canvas drawing
+            drawVisualization();
+        }
+
+        // CANVAS 2D/3D WIREFRAME GRAPHICS
+        function drawVisualization() {
+            const canvas = document.getElementById('visualizer-canvas');
+            if (!canvas) return;
+
+            const ctx = canvas.getContext('2d');
+            const parent = canvas.parentElement;
+            
+            // Adjust canvas to match container size
+            canvas.width = parent.clientWidth;
+            canvas.height = 300;
+
+            const width = canvas.width;
+            const height = canvas.height;
+
+            // Clear Canvas with nice dark gradient
+            const grad = ctx.createRadialGradient(width/2, height/2, 20, width/2, height/2, width*0.6);
+            grad.addColorStop(0, '#0f172a'); // slate-900
+            grad.addColorStop(1, '#020617'); // slate-950
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, width, height);
+
+            ctx.strokeStyle = '#3b82f6';
+            ctx.lineWidth = 1.5;
+
+            // Center calculation helpers
+            const cx = width / 2;
+            const cy = height / 2 + 10;
+
+            // Simple 3D projection parameters (isometric-ish angle)
+            const angleX = 0.5; // shear x
+            const angleY = 0.25; // shear y
+
+            function project(x, y, z) {
+                // ISO Projection: transform 3D to 2D
+                return {
+                    x: cx + (x - y) * Math.cos(angleX),
+                    y: cy + (x + y) * Math.sin(angleY) - z
+                };
+            }
+
+            if (activeTab === 'balok') {
+                // Draw Concrete Beam (horizontal box)
+                const L = parseFloat(document.getElementById('balok-L').value) || 1;
+                const B = parseFloat(document.getElementById('balok-B').value) || 1;
+                const H = parseFloat(document.getElementById('balok-H').value) || 1;
+
+                // Scale factors to fit within screen
+                const scale = Math.min(160 / L, 100 / B, 100 / H, 40);
+
+                const dx = L * scale;
+                const dy = B * scale * 2.5; // boost depth factor for perspective
+                const dz = H * scale * 1.5;
+
+                // Shift box to center
+                const sx = -dx/2;
+                const sy = -dy/2;
+                const sz = -dz/2;
+
+                const vertices = [
+                    project(sx, sy, sz),
+                    project(sx + dx, sy, sz),
+                    project(sx + dx, sy + dy, sz),
+                    project(sx, sy + dy, sz),
+                    project(sx, sy, sz + dz),
+                    project(sx + dx, sy, sz + dz),
+                    project(sx + dx, sy + dy, sz + dz),
+                    project(sx, sy + dy, sz + dz)
+                ];
+
+                // Render back lines dashed (for transparency effect)
+                ctx.strokeStyle = '#1e293b';
+                ctx.setLineDash([4, 4]);
+                drawBoxEdges(ctx, vertices, [
+                    [0, 3], [3, 2], [3, 7], [0, 1], [0, 4]
+                ]);
+
+                // Render solid visible lines
+                ctx.strokeStyle = '#60a5fa'; // Blue-400
+                ctx.setLineDash([]);
+                drawBoxEdges(ctx, vertices, [
+                    [1, 2], [2, 6], [1, 5], [4, 5], [5, 6], [6, 7], [4, 7]
+                ]);
+
+                // Draw imaginary interior steel reinforcement
+                ctx.strokeStyle = '#ef4444'; // Red reinforcement rebars
+                ctx.lineWidth = 1;
+                ctx.setLineDash([2, 5]);
+                // Longitudinal main rebars (4 bars)
+                const rbOffset = 6;
+                const bVertices = [
+                    project(sx + rbOffset, sy + rbOffset, sz + rbOffset),
+                    project(sx + dx - rbOffset, sy + rbOffset, sz + rbOffset),
+                    project(sx + dx - rbOffset, sy + dy - rbOffset, sz + rbOffset),
+                    project(sx + rbOffset, sy + dy - rbOffset, sz + rbOffset),
+                    project(sx + rbOffset, sy + rbOffset, sz + dz - rbOffset),
+                    project(sx + dx - rbOffset, sy + rbOffset, sz + dz - rbOffset),
+                    project(sx + dx - rbOffset, sy + dy - rbOffset, sz + dz - rbOffset),
+                    project(sx + rbOffset, sy + dy - rbOffset, sz + dz - rbOffset)
+                ];
+                drawBoxEdges(ctx, bVertices, [
+                    [0, 1], [2, 3], [4, 5], [6, 7], [0, 4], [1, 5], [2, 6], [3, 7]
+                ]);
+
+                // Labels
+                ctx.setLineDash([]);
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px sans-serif';
+                ctx.fillText(`Panjang L: ${L.toFixed(1)}m`, cx - 30, cy + 90);
+                ctx.fillText(`Lebar B: ${B.toFixed(2)}m`, cx + dx/2 + 20, cy + 10);
+                ctx.fillText(`Tinggi H: ${H.toFixed(2)}m`, cx - dx/2 - 80, cy - dz/2);
+
+            } else if (activeTab === 'kolom') {
+                // Draw Vertical Column
+                const H = parseFloat(document.getElementById('kolom-H').value) || 1;
+                const bentuk = document.querySelector('input[name="kolom-bentuk"]:checked').value;
+
+                ctx.strokeStyle = '#818cf8'; // Indigo color
+
+                if (bentuk === 'persegi') {
+                    const B1 = parseFloat(document.getElementById('kolom-B1').value) || 1;
+                    const B2 = parseFloat(document.getElementById('kolom-B2').value) || 1;
+
+                    const scale = Math.min(60 / B1, 60 / B2, 130 / H, 35);
+                    const dx = B1 * scale;
+                    const dy = B2 * scale * 2.5;
+                    const dz = H * scale * 1.2;
+
+                    const sx = -dx/2;
+                    const sy = -dy/2;
+                    const sz = -dz/2;
+
+                    const vertices = [
+                        project(sx, sy, sz),
+                        project(sx + dx, sy, sz),
+                        project(sx + dx, sy + dy, sz),
+                        project(sx, sy + dy, sz),
+                        project(sx, sy, sz + dz),
+                        project(sx + dx, sy, sz + dz),
+                        project(sx + dx, sy + dy, sz + dz),
+                        project(sx, sy + dy, sz + dz)
+                    ];
+
+                    // Back invisible lines
+                    ctx.strokeStyle = '#1e293b';
+                    ctx.setLineDash([4, 4]);
+                    drawBoxEdges(ctx, vertices, [[0, 3], [3, 2], [3, 7], [0, 1], [0, 4]]);
+
+                    // Front lines
+                    ctx.strokeStyle = '#818cf8';
+                    ctx.setLineDash([]);
+                    drawBoxEdges(ctx, vertices, [
+                        [1, 2], [2, 6], [1, 5], [4, 5], [5, 6], [6, 7], [4, 7]
+                    ]);
+
+                    // Internal stirrups & bars
+                    ctx.strokeStyle = '#ef4444';
+                    ctx.lineWidth = 1;
+                    ctx.setLineDash([2, 5]);
+                    const rbOffset = 5;
+                    const bVertices = [
+                        project(sx + rbOffset, sy + rbOffset, sz),
+                        project(sx + dx - rbOffset, sy + rbOffset, sz),
+                        project(sx + dx - rbOffset, sy + dy - rbOffset, sz),
+                        project(sx + rbOffset, sy + dy - rbOffset, sz),
+                        project(sx + rbOffset, sy + rbOffset, sz + dz),
+                        project(sx + dx - rbOffset, sy + rbOffset, sz + dz),
+                        project(sx + dx - rbOffset, sy + dy - rbOffset, sz + dz),
+                        project(sx + rbOffset, sy + dy - rbOffset, sz + dz)
+                    ];
+                    // Main longitudinal bars
+                    drawBoxEdges(ctx, bVertices, [[0, 4], [1, 5], [2, 6], [3, 7]]);
+                    // Stirrup rings at intervals
+                    for (let i = 0.2; i <= 0.8; i += 0.3) {
+                        const sVertices = [
+                            project(sx + rbOffset, sy + rbOffset, sz + dz * i),
+                            project(sx + dx - rbOffset, sy + rbOffset, sz + dz * i),
+                            project(sx + dx - rbOffset, sy + dy - rbOffset, sz + dz * i),
+                            project(sx + rbOffset, sy + dy - rbOffset, sz + dz * i)
+                        ];
+                        drawBoxEdges(ctx, sVertices, [[0, 1], [1, 2], [2, 3], [3, 0]]);
+                    }
+
+                    // Labels
+                    ctx.setLineDash([]);
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '10px sans-serif';
+                    ctx.fillText(`Tinggi H: ${H.toFixed(1)}m`, cx + dx/2 + 30, cy);
+                    ctx.fillText(`Dim: ${B1.toFixed(2)}x${B2.toFixed(2)}m`, cx - dx - 30, cy + dz/2);
+
+                } else {
+                    // Circle column
+                    const D = parseFloat(document.getElementById('kolom-D').value) || 1;
+                    const scale = Math.min(80 / D, 130 / H, 35);
+
+                    const r = (D * scale) / 2;
+                    const hDist = H * scale * 1.2;
+
+                    // Draw circular cylinders
+                    ctx.strokeStyle = '#818cf8';
+                    ctx.beginPath();
+                    // Draw bottom ellipse (dashed back, solid front)
+                    ctx.ellipse(cx, cy + hDist/2, r, r*0.5, 0, 0, Math.PI, true);
+                    ctx.setLineDash([4, 4]);
+                    ctx.stroke();
+
+                    ctx.beginPath();
+                    ctx.ellipse(cx, cy + hDist/2, r, r*0.5, 0, 0, Math.PI, false);
+                    ctx.setLineDash([]);
+                    ctx.stroke();
+
+                    // Top ellipse (full solid)
+                    ctx.beginPath();
+                    ctx.ellipse(cx, cy - hDist/2, r, r*0.5, 0, 0, 2*Math.PI);
+                    ctx.stroke();
+
+                    // Side lines
+                    ctx.beginPath();
+                    ctx.moveTo(cx - r, cy - hDist/2);
+                    ctx.lineTo(cx - r, cy + hDist/2);
+                    ctx.moveTo(cx + r, cy - hDist/2);
+                    ctx.lineTo(cx + r, cy + hDist/2);
+                    ctx.stroke();
+
+                    // Labels
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.fillText(`Diameter D: ${D.toFixed(2)}m`, cx - r - 20, cy + hDist/2 + 20);
+                    ctx.fillText(`Tinggi H: ${H.toFixed(1)}m`, cx + r + 15, cy);
+                }
+
+            } else if (activeTab === 'pelat') {
+                // Draw Pelat Dak (Wide thin rectangular slab)
+                const P = parseFloat(document.getElementById('pelat-P').value) || 1;
+                const L = parseFloat(document.getElementById('pelat-L').value) || 1;
+                const T = parseFloat(document.getElementById('pelat-T').value) || 0.12;
+
+                const scale = Math.min(140 / P, 100 / L, 150, 25);
+
+                const dx = P * scale;
+                const dy = L * scale * 1.5;
+                const dz = Math.max(T * scale * 10, 8); // make sure thickness is visible
+
+                const sx = -dx/2;
+                const sy = -dy/2;
+                const sz = -dz/2;
+
+                const vertices = [
+                    project(sx, sy, sz),
+                    project(sx + dx, sy, sz),
+                    project(sx + dx, sy + dy, sz),
+                    project(sx, sy + dy, sz),
+                    project(sx, sy, sz + dz),
+                    project(sx + dx, sy, sz + dz),
+                    project(sx + dx, sy + dy, sz + dz),
+                    project(sx, sy + dy, sz + dz)
+                ];
+
+                ctx.strokeStyle = '#1e293b';
+                ctx.setLineDash([4, 4]);
+                drawBoxEdges(ctx, vertices, [[0, 3], [3, 2], [3, 7], [0, 1], [0, 4]]);
+
+                ctx.strokeStyle = '#14b8a6'; // Teal color
+                ctx.setLineDash([]);
+                drawBoxEdges(ctx, vertices, [
+                    [1, 2], [2, 6], [1, 5], [4, 5], [5, 6], [6, 7], [4, 7]
+                ]);
+
+                // Wiremesh grid inside
+                ctx.strokeStyle = '#ef4444';
+                ctx.lineWidth = 0.5;
+                ctx.setLineDash([1, 4]);
+                const gridStepX = dx / 6;
+                const gridStepY = dy / 6;
+                
+                // Draw single grid on top
+                for(let gx = sx + gridStepX; gx < sx + dx; gx += gridStepX) {
+                    const p1 = project(gx, sy, sz + dz/2);
+                    const p2 = project(gx, sy + dy, sz + dz/2);
+                    ctx.beginPath();
+                    ctx.moveTo(p1.x, p1.y);
+                    ctx.lineTo(p2.x, p2.y);
+                    ctx.stroke();
+                }
+                for(let gy = sy + gridStepY; gy < sy + dy; gy += gridStepY) {
+                    const p1 = project(sx, gy, sz + dz/2);
+                    const p2 = project(sx + dx, gy, sz + dz/2);
+                    ctx.beginPath();
+                    ctx.moveTo(p1.x, p1.y);
+                    ctx.lineTo(p2.x, p2.y);
+                    ctx.stroke();
+                }
+
+                // Labels
+                ctx.setLineDash([]);
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px sans-serif';
+                ctx.fillText(`Panjang P: ${P.toFixed(1)}m`, cx - dx/3, cy + dy/2 + 20);
+                ctx.fillText(`Lebar L: ${L.toFixed(1)}m`, cx + dx/2 + 15, cy);
+                ctx.fillText(`Tebal T: ${T.toFixed(2)}m`, cx - dx/2 - 60, cy);
+
+            } else if (activeTab === 'tanah') {
+                // Draw Earthwork (Trapezoid trench galian/timbunan)
+                const L = parseFloat(document.getElementById('tanah-L').value) || 1;
+                const H = parseFloat(document.getElementById('tanah-H').value) || 1;
+                const W1 = parseFloat(document.getElementById('tanah-W1').value) || 1;
+                const W2 = parseFloat(document.getElementById('tanah-W2').value) || 1;
+                const tipe = document.querySelector('input[name="tanah-tipe"]:checked').value;
+
+                const scale = Math.min(100 / W1, 100 / W2, 100 / H, 45);
+
+                const sw1 = W1 * scale;
+                const sw2 = W2 * scale;
+                const sh = H * scale * 1.5;
+                const sDepth = 120; // fixed visual depth for perspective
+
+                // Coordinates mapping for trapezoid profile
+                // Front profile
+                const p1 = { x: cx - sw1/2, y: cy - sh/2 };
+                const p2 = { x: cx + sw1/2, y: cy - sh/2 };
+                const p3 = { x: cx + sw2/2, y: cy + sh/2 };
+                const p4 = { x: cx - sw2/2, y: cy + sh/2 };
+
+                // Back profile (shifted into isometric distance)
+                const distOffset = sDepth * 0.4;
+                const b1 = { x: p1.x + distOffset, y: p1.y - distOffset * 0.4 };
+                const b2 = { x: p2.x + distOffset, y: p2.y - distOffset * 0.4 };
+                const b3 = { x: p3.x + distOffset, y: p3.y - distOffset * 0.4 };
+                const b4 = { x: p4.x + distOffset, y: p4.y - distOffset * 0.4 };
+
+                // Background wireframe (hidden edges)
+                ctx.strokeStyle = '#1e293b';
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(b1.x, b1.y);
+                ctx.lineTo(b4.x, b4.y);
+                ctx.lineTo(b3.x, b3.y);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(p4.x, p4.y);
+                ctx.lineTo(b4.x, b4.y);
+                ctx.stroke();
+
+                // Foreground edges
+                ctx.strokeStyle = tipe === 'galian' ? '#f59e0b' : '#3b82f6'; // Amber for galian, Blue for timbunan
+                ctx.setLineDash([]);
+                ctx.beginPath();
+                // Front face
+                ctx.moveTo(p1.x, p1.y);
+                ctx.lineTo(p2.x, p2.y);
+                ctx.lineTo(p3.x, p3.y);
+                ctx.lineTo(p4.x, p4.y);
+                ctx.closePath();
+                ctx.stroke();
+
+                // Connect sides
+                ctx.beginPath();
+                ctx.moveTo(p1.x, p1.y); ctx.lineTo(b1.x, b1.y);
+                ctx.moveTo(p2.x, p2.y); ctx.lineTo(b2.x, b2.y);
+                ctx.moveTo(p3.x, p3.y); ctx.lineTo(b3.x, b3.y);
+                ctx.stroke();
+
+                // Back visible lines
+                ctx.beginPath();
+                ctx.moveTo(b1.x, b1.y);
+                ctx.lineTo(b2.x, b2.y);
+                ctx.lineTo(b3.x, b3.y);
+                ctx.stroke();
+
+                // Labels
+                ctx.fillStyle = '#94a3b8';
+                ctx.fillText(`Lebar Atas W1: ${W1.toFixed(1)}m`, cx - sw1/2, cy - sh/2 - 10);
+                ctx.fillText(`Lebar Bawah W2: ${W2.toFixed(1)}m`, cx - sw2/2, cy + sh/2 + 20);
+                ctx.fillText(`Tinggi H: ${H.toFixed(1)}m`, cx + sw1/2 + 10, cy);
+                ctx.fillText(`P: ${L.toFixed(1)}m`, cx + distOffset, cy - distOffset*0.4 - 20);
+            }
+        }
+
+        // Helper helper to draw isometric wireframes
+        function drawBoxEdges(ctx, vertices, pairs) {
+            pairs.forEach(pair => {
+                const p1 = vertices[pair[0]];
+                const p2 = vertices[pair[1]];
+                ctx.beginPath();
+                ctx.moveTo(p1.x, p1.y);
+                ctx.lineTo(p2.x, p2.y);
+                ctx.stroke();
+            });
+        }
+
+        // HISTORY LIST (BILL OF QUANTITIES) LOGIC
+        function addToHistory() {
+            let volume = 0;
+            let steelWeight = 0;
+            let title = '';
+            let details = '';
+
+            // Extract values according to state
+            if (activeTab === 'balok') {
+                const qty = parseInt(document.getElementById('balok-qty').value) || 1;
+                const L = parseFloat(document.getElementById('balok-L').value) || 0;
+                const B = parseFloat(document.getElementById('balok-B').value) || 0;
+                const H = parseFloat(document.getElementById('balok-H').value) || 0;
+                const ratio = parseFloat(document.getElementById('balok-besi-ratio').value) || 0;
+                const mutu = document.getElementById('balok-mutu').value;
+
+                volume = qty * L * B * H;
+                steelWeight = volume * (ratio / 100) * 7850;
+                title = `Beton Balok (${qty} Unit)`;
+                details = `P:${L}m | B:${B}m | H:${H}m | Mutu ${mutu} | Besi ${ratio}%`;
+
+            } else if (activeTab === 'kolom') {
+                const qty = parseInt(document.getElementById('kolom-qty').value) || 1;
+                const H = parseFloat(document.getElementById('kolom-H').value) || 0;
+                const bentuk = document.querySelector('input[name="kolom-bentuk"]:checked').value;
+                const ratio = parseFloat(document.getElementById('kolom-besi-ratio').value) || 0;
+                const mutu = document.getElementById('kolom-mutu').value;
+
+                if (bentuk === 'persegi') {
+                    const B1 = parseFloat(document.getElementById('kolom-B1').value) || 0;
+                    const B2 = parseFloat(document.getElementById('kolom-B2').value) || 0;
+                    volume = qty * B1 * B2 * H;
+                    details = `Psg ${B1}x${B2}m | H:${H}m | Mutu ${mutu}`;
+                } else {
+                    const D = parseFloat(document.getElementById('kolom-D').value) || 0;
+                    volume = qty * 0.25 * Math.PI * Math.pow(D, 2) * H;
+                    details = `Lkr D:${D}m | H:${H}m | Mutu ${mutu}`;
+                }
+                steelWeight = volume * (ratio / 100) * 7850;
+                title = `Beton Kolom (${qty} Unit)`;
+
+            } else if (activeTab === 'pelat') {
+                const qty = parseInt(document.getElementById('pelat-qty').value) || 1;
+                const P = parseFloat(document.getElementById('pelat-P').value) || 0;
+                const L = parseFloat(document.getElementById('pelat-L').value) || 0;
+                const T = parseFloat(document.getElementById('pelat-T').value) || 0;
+                const mutu = document.getElementById('pelat-mutu').value;
+                const rebarMethod = document.getElementById('pelat-rebar-method').value;
+
+                volume = qty * P * L * T;
+                const totalArea = P * L * qty;
+                if (rebarMethod === 'wiremesh-m8-1') steelWeight = totalArea * 4.45;
+                else if (rebarMethod === 'wiremesh-m8-2') steelWeight = totalArea * 8.90;
+                else steelWeight = totalArea * 15.4;
+
+                title = `Pelat Lantai (${qty} Area)`;
+                details = `P:${P}m | L:${L}m | T:${T}m | Mutu ${mutu}`;
+
+            } else if (activeTab === 'tanah') {
+                const L = parseFloat(document.getElementById('tanah-L').value) || 0;
+                const H = parseFloat(document.getElementById('tanah-H').value) || 0;
+                const W1 = parseFloat(document.getElementById('tanah-W1').value) || 0;
+                const W2 = parseFloat(document.getElementById('tanah-W2').value) || 0;
+                const factor = parseFloat(document.getElementById('tanah-factor-val').value) || 1.20;
+                const tipe = document.querySelector('input[name="tanah-tipe"]:checked').value;
+
+                volume = L * ((W1 + W2) / 2) * H;
+                steelWeight = 0;
+                title = tipe === 'galian' ? 'Pekerjaan Galian' : 'Pekerjaan Timbunan';
+                details = `P:${L}m | W1:${W1}m | W2:${W2}m | H:${H}m | Swell:${factor}`;
+            }
+
+            if (volume <= 0) {
+                showToast("Dimensi tidak boleh nol atau negatif!", "fa-circle-xmark", "bg-red-600");
+                return;
+            }
+
+            // Create record
+            const newItem = {
+                id: Date.now(),
+                category: activeTab,
+                title: title,
+                volume: volume,
+                steel: steelWeight,
+                details: details,
+                timestamp: new Date().toLocaleTimeString('id-ID', {hour: '2-digit', minute:'2-digit'})
+            };
+
+            history.push(newItem);
+            updateHistoryUI();
+            updateTotalStats();
+            showToast("Item berhasil dimasukkan ke rekapitulasi BoQ!", "fa-circle-check", "bg-emerald-600");
+        }
+
+        function deleteHistoryItem(id) {
+            history = history.filter(item => item.id !== id);
+            updateHistoryUI();
+            updateTotalStats();
+            showToast("Item dihapus.", "fa-trash-can", "bg-slate-700");
+        }
+
+        function clearHistory() {
+            history = [];
+            updateHistoryUI();
+            updateTotalStats();
+            showToast("Semua data riwayat dibersihkan.", "fa-rotate-left", "bg-slate-800");
+        }
+
+        function updateHistoryUI() {
+            const container = document.getElementById('history-container');
+            const emptyState = document.getElementById('history-empty-state');
+            const actionArea = document.getElementById('history-actions-area');
+            const counterLabel = document.getElementById('history-count');
+
+            // Reset list
+            container.querySelectorAll('.history-item').forEach(el => el.remove());
+            counterLabel.textContent = `${history.length} Item`;
+
+            if (history.length === 0) {
+                emptyState.classList.remove('hidden');
+                actionArea.classList.add('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            actionArea.classList.remove('hidden');
+
+            let totalVolAll = 0;
+
+            history.forEach(item => {
+                totalVolAll += item.volume;
+
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'history-item flex items-center justify-between p-3 bg-slate-50 border border-slate-200 rounded-xl hover:border-slate-300 transition duration-150';
+                
+                let iconClass = 'fa-cubes text-blue-600 bg-blue-100';
+                if (item.category === 'kolom') iconClass = 'fa-grip-vertical text-indigo-600 bg-indigo-100';
+                if (item.category === 'pelat') iconClass = 'fa-layer-group text-teal-600 bg-teal-100';
+                if (item.category === 'tanah') iconClass = 'fa-mountain text-amber-600 bg-amber-100';
+
+                itemDiv.innerHTML = `
+                    <div class="flex items-center space-x-3 overflow-hidden">
+                        <div class="p-2.5 rounded-lg shrink-0 ${iconClass}">
+                            <i class="fa-solid ${iconClass.split(' ')[0]} text-sm"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <h4 class="font-bold text-slate-900 text-xs truncate">${item.title}</h4>
+                            <p class="text-[10px] text-slate-500 truncate">${item.details}</p>
+                            <span class="text-[9px] text-slate-400">Pukul ${item.timestamp}</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-3 shrink-0 ml-2">
+                        <div class="text-right">
+                            <p class="font-bold text-xs text-slate-900">${item.volume.toFixed(2)} m³</p>
+                            <p class="text-[9px] text-slate-500">${item.steel > 0 ? item.steel.toFixed(0) + ' kg besi' : 'Tanpa Besi'}</p>
+                        </div>
+                        <button onclick="deleteHistoryItem(${item.id})" class="text-slate-400 hover:text-red-600 transition p-1.5 rounded-lg hover:bg-slate-200">
+                            <i class="fa-solid fa-trash-can text-xs"></i>
+                        </button>
+                    </div>
+                `;
+                container.insertBefore(itemDiv, container.firstChild);
+            });
+
+            document.getElementById('recap-total-vol').textContent = `${totalVolAll.toFixed(2)} m³`;
+        }
+
+        function updateTotalStats() {
+            let totalBeton = 0;
+            let totalGalian = 0;
+            let totalTimbunan = 0;
+            let totalBaja = 0;
+
+            history.forEach(item => {
+                if (item.category === 'tanah') {
+                    // Check if galian or timbunan via detail string or context
+                    if (item.title.toLowerCase().includes('galian')) {
+                        totalGalian += item.volume;
+                    } else {
+                        totalTimbunan += item.volume;
+                    }
+                } else {
+                    totalBeton += item.volume;
+                    totalBaja += item.steel;
+                }
+            });
+
+            document.getElementById('stat-total-beton').textContent = `${totalBeton.toFixed(2)} m³`;
+            document.getElementById('stat-total-galian').textContent = `${totalGalian.toFixed(2)} m³`;
+            document.getElementById('stat-total-timbunan').textContent = `${totalTimbunan.toFixed(2)} m³`;
+            document.getElementById('stat-total-baja').textContent = `${totalBaja.toFixed(1)} kg`;
+        }
+
+        // EXPORT DATA TO CSV (EXCEL FRIENDLY)
+        function exportToCSV() {
+            if (history.length === 0) return;
+
+            let csvContent = "data:text/csv;charset=utf-8,";
+            csvContent += "No,Pekerjaan,Spesifikasi,Volume (m3),Besi Tulangan (kg)\r\n";
+
+            history.forEach((item, index) => {
+                csvContent += `${index + 1},"${item.title}","${item.details}",${item.volume.toFixed(3)},${item.steel.toFixed(1)}\r\n`;
+            });
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `CivilVol_Report_${Date.now()}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            showToast("Laporan CSV berhasil diunduh!", "fa-file-excel", "bg-emerald-600");
+        }
+
+        // PRINT REPORT POPUP WITH CLEAN STYLING
+        function printReport() {
+            if (history.length === 0) return;
+
+            const printWindow = window.open('', '_blank');
+            let rowsHtml = '';
+            let totalVol = 0;
+            let totalSteel = 0;
+
+            history.forEach((item, index) => {
+                totalVol += item.volume;
+                totalSteel += item.steel;
+                rowsHtml += `
+                    <tr>
+                        <td style="border: 1px solid #ddd; padding: 8px; text-align: center;">${index + 1}</td>
+                        <td style="border: 1px solid #ddd; padding: 8px; font-weight: bold;">${item.title}</td>
+                        <td style="border: 1px solid #ddd; padding: 8px;">${item.details}</td>
+                        <td style="border: 1px solid #ddd; padding: 8px; text-align: right;">${item.volume.toFixed(3)} m³</td>
+                        <td style="border: 1px solid #ddd; padding: 8px; text-align: right;">${item.steel > 0 ? item.steel.toFixed(1) + ' kg' : '-'}</td>
+                    </tr>
+                `;
+            });
+
+            printWindow.document.write(`
+                <html>
+                <head>
+                    <title>Laporan Volume Pekerjaan Sipil - CivilVol Pro</title>
+                    <style>
+                        body { font-family: sans-serif; color: #333; margin: 40px; }
+                        h1 { color: #1e293b; margin-bottom: 2px; }
+                        p { font-size: 12px; color: #666; margin-top: 0; }
+                        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+                        th { background-color: #f1f5f9; border: 1px solid #ddd; padding: 10px; text-align: left; font-size: 13px; }
+                        td { font-size: 12px; }
+                        .total-row { font-weight: bold; background-color: #f8fafc; }
+                    </style>
+                </head>
+                <body>
+                    <h1>Laporan Rekapitulasi Volume Pekerjaan</h1>
+                    <p>Dibuat secara otomatis melalui CivilVol Pro pada ${new Date().toLocaleDateString('id-ID', {weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'})}</p>
+                    <hr/>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 5%; text-align: center;">No</th>
+                                <th style="width: 25%;">Item Pekerjaan</th>
+                                <th style="width: 40%;">Rincian Dimensi</th>
+                                <th style="width: 15%; text-align: right;">Volume Bersih</th>
+                                <th style="width: 15%; text-align: right;">Estimasi Besi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${rowsHtml}
+                            <tr class="total-row">
+                                <td colspan="3" style="border: 1px solid #ddd; padding: 10px; text-align: right;">TOTAL:</td>
+                                <td style="border: 1px solid #ddd; padding: 10px; text-align: right; color: #2563eb;">${totalVol.toFixed(3)} m³</td>
+                                <td style="border: 1px solid #ddd; padding: 10px; text-align: right; color: #2563eb;">${totalSteel.toFixed(1)} kg</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div style="margin-top: 40px; text-align: right; font-size: 11px; color: #999;">
+                        * Semua perhitungan berbasis koefisien standar SNI Indonesia.
+                    </div>
+                    <script>
+                        window.onload = function() { window.print(); }
+                    <\/script>
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+        }
+
+        // RESET UTILITIES
+        function resetInputs() {
+            if (activeTab === 'balok') {
+                document.getElementById('balok-qty').value = "5";
+                document.getElementById('balok-L').value = "6.00";
+                document.getElementById('balok-B').value = "0.30";
+                document.getElementById('balok-H').value = "0.50";
+                document.getElementById('balok-besi-ratio').value = "1.5";
+            } else if (activeTab === 'kolom') {
+                document.getElementById('kolom-qty').value = "8";
+                document.getElementById('kolom-H').value = "4.00";
+                document.getElementById('kolom-B1').value = "0.40";
+                document.getElementById('kolom-B2').value = "0.40";
+                document.getElementById('kolom-D').value = "0.40";
+                document.getElementById('kolom-besi-ratio').value = "2.0";
+            } else if (activeTab === 'pelat') {
+                document.getElementById('pelat-P').value = "12.00";
+                document.getElementById('pelat-L').value = "8.00";
+                document.getElementById('pelat-T').value = "0.12";
+                document.getElementById('pelat-qty').value = "1";
+            } else if (activeTab === 'tanah') {
+                document.getElementById('tanah-L').value = "50.00";
+                document.getElementById('tanah-H').value = "1.50";
+                document.getElementById('tanah-W1').value = "2.50";
+                document.getElementById('tanah-W2').value = "1.50";
+                document.getElementById('tanah-factor-val').value = "1.20";
+                document.getElementById('tanah-factor-select').value = "1.2";
+            }
+            calculateAll();
+            showToast("Nilai parameter berhasil dikembalikan ke standar.", "fa-rotate", "bg-slate-700");
+        }
+
+        // TOAST NOTIFIER SYSTEM (No alert() fallback)
+        function showToast(msg, icon, bgColorClass) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            const toastIcon = document.getElementById('toast-icon');
+
+            toastMsg.textContent = msg;
+            toastIcon.className = `fa-solid ${icon}`;
+            
+            // Remove previous background classes
+            toast.className = toast.className.replace(/bg-\w+-\d+/g, '');
+            toast.classList.add(bgColorClass || 'bg-slate-900');
+
+            // Slide in animation
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+                toast.classList.remove('translate-y-0', 'opacity-100');
+            }, 3000);
+        }
+
+        // INFO DIALOG
+        function toggleInfoModal() {
+            const modal = document.getElementById('info-modal');
+            modal.classList.toggle('hidden');
+        }
+    </script>
+</body>
+</html>
